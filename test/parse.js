@@ -281,7 +281,7 @@ test('handles many empty parameters without allocating split results', () => {
 	assert.ok(elapsedTime < 1000, `Expected empty parameter parsing to avoid split allocation. Took ${elapsedTime}ms.`);
 });
 
-test('handle multiple values and preserve appearence order', () => {
+test('handle multiple values and preserve appearance order', () => {
 	assert.deepEqual(structuredClone(queryString.parse('a=value&a=')), {a: ['value', '']});
 	assert.deepEqual(structuredClone(queryString.parse('a=&a=value')), {a: ['', 'value']});
 });
