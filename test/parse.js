@@ -710,6 +710,31 @@ test('NaN value returns as string if option is set', () => {
 	assert.deepEqual(structuredClone(queryString.parse('foo=   &bar=', {parseNumbers: true})), {foo: ' '.repeat(3), bar: ''});
 });
 
+test('automatic and explicit number parsing accept infinity literals and preserve overflow as strings', () => {
+	const cases = [
+		['9007199254740993', 9_007_199_254_740_992],
+		['-9007199254740993', -9_007_199_254_740_992],
+		['0x20000000000001', 9_007_199_254_740_992],
+		['1e20', 1e20],
+		['6.02e23', 6.02e23],
+		['1e999', '1e999'],
+		['-1e999', '-1e999'],
+		['Infinity', Infinity],
+		['+Infinity', Infinity],
+		['-Infinity', -Infinity],
+		[' Infinity ', Infinity],
+	];
+
+	for (const [value, expected] of cases) {
+		const query = `value=${encodeURIComponent(value)}`;
+		const parsed = queryString.parse(query, {parseNumbers: true});
+		assert.equal(parsed.value, expected, value);
+		assert.equal(queryString.parse(query, {types: {value: 'number'}}).value, expected, value);
+		assert.deepEqual(queryString.parse(`${query},1`, {arrayFormat: 'comma', types: {value: 'number[]'}}).value, [expected, 1], value);
+		assert.equal(queryString.parse(queryString.stringify(parsed), {parseNumbers: true}).value, expected, value);
+	}
+});
+
 test('parseNumbers works with arrayFormat', () => {
 	assert.deepEqual(structuredClone(queryString.parse('foo[]=1&foo[]=2&foo[]=3&bar=1', {parseNumbers: true, arrayFormat: 'bracket'})), {foo: [1, 2, 3], bar: 1});
 	assert.deepEqual(structuredClone(queryString.parse('foo=1,2,a', {parseNumbers: true, arrayFormat: 'comma'})), {foo: [1, 2, 'a']});

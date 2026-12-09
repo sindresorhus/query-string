@@ -164,7 +164,11 @@ export type ParseOptions = {
 	readonly sort?: ((itemLeft: string, itemRight: string) => number) | boolean;
 
 	/**
-	Parse the value as a number type instead of string type if it's a number.
+	Parse numeric strings as JavaScript numbers using `Number()`. Explicit `Infinity`, `+Infinity`, and `-Infinity` are parsed as numbers.
+
+	Empty and whitespace-only strings stay strings, as do invalid numbers and values that overflow, such as `1e999`.
+
+	JavaScript can round large integers. Keep numeric IDs as strings if you need their exact value.
 
 	@default false
 
@@ -216,6 +220,8 @@ export type ParseOptions = {
 	You can also provide a custom function to transform the value. The function will receive the raw string and should return the desired parsed result. When used with array formats (like `comma`, `separator`, `bracket`, etc.), the function is applied to each array element individually.
 
 	NOTE: With `arrayFormat: 'none'`, array types (`string[]`, `number[]`) do not turn a single value into an array. The value stays a string, and `parseNumbers` and `parseBooleans` do not apply to it. A repeated key is still an array, and its items are parsed with the element type.
+
+	NOTE: The `'number'` and `'number[]'` types use the same number conversion rules as `parseNumbers`. To keep numeric IDs as strings, use `'string'` for a single ID or `'string[]'` for an array of IDs.
 
 	@default {}
 

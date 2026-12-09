@@ -455,6 +455,22 @@ function getUrlWithoutQuery(url) {
 	return queryStart === -1 ? url : url.slice(0, queryStart);
 }
 
+// `parseNumbers`, `number`, and `number[]` share this conversion. Finite results from nonblank strings use normal JavaScript rounding, including for integers outside the safe integer range. Use a string type for IDs that must stay exact.
+function parseNumber(value) {
+	if (typeof value !== 'string') {
+		return value;
+	}
+
+	const numericText = value.trim();
+	if (numericText === '') {
+		return value;
+	}
+
+	const number = Number(numericText);
+	// Accept explicit infinity literals. Keep the input string when conversion overflows or returns `NaN`.
+	return Number.isFinite(number) || /^[+\-]?Infinity$/v.test(numericText) ? number : value;
+}
+
 function parseValue(value, options, type) {
 	if (type === 'string' && typeof value === 'string') {
 		return value;
@@ -481,12 +497,12 @@ function parseValue(value, options, type) {
 		return [parseValue(value, options, type.slice(0, -2))];
 	}
 
-	if (type === 'number' && typeof value === 'string' && value.trim() !== '' && !Number.isNaN(Number(value))) {
-		return Number(value);
+	if (type === 'number') {
+		return parseNumber(value);
 	}
 
 	// An explicit type takes precedence over `parseNumbers` and `parseBooleans`. A value that does not match its type stays a string. With `arrayFormat: 'none'`, a single value with an array type is not an array and stays a string too.
-	if (['boolean', 'number', 'string[]', 'number[]'].includes(type)) {
+	if (['boolean', 'string[]', 'number[]'].includes(type)) {
 		return value;
 	}
 
@@ -494,7 +510,7 @@ function parseValue(value, options, type) {
 		return value.toLowerCase() === 'true';
 	}
 
-	return typeof value === 'string' && options.parseNumbers && value.trim() !== '' && !Number.isNaN(Number(value)) ? Number(value) : value;
+	return options.parseNumbers ? parseNumber(value) : value;
 }
 
 export function extract(input) {

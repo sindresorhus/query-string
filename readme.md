@@ -214,7 +214,11 @@ queryString.parse('foo=1', {parseNumbers: true});
 //=> {foo: 1}
 ```
 
-Parse the value as a number type instead of string type if it's a number.
+Parse numeric strings as JavaScript numbers using `Number()`. Explicit `Infinity`, `+Infinity`, and `-Infinity` are parsed as numbers.
+
+Empty and whitespace-only strings stay strings, as do invalid numbers and values that overflow, such as `1e999`.
+
+JavaScript can round large integers. Keep numeric IDs as strings if you need their exact value.
 
 ##### parseBooleans
 
@@ -339,6 +343,8 @@ queryString.parse('?scores=10,20,30', {
 ```
 
 NOTE: With `arrayFormat: 'none'`, array types (`string[]`, `number[]`) do not turn a single value into an array. The value stays a string, and `parseNumbers` and `parseBooleans` do not apply to it. A repeated key is still an array, and its items are parsed with the element type.
+
+NOTE: The `'number'` and `'number[]'` types use the same number conversion rules as `parseNumbers`. To keep numeric IDs as strings, use `'string'` for a single ID or `'string[]'` for an array of IDs.
 
 ```js
 queryString.parse('ids=001,002,003&foods=apple,orange,mango', {
